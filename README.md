@@ -1,24 +1,29 @@
 # logctl
 
-A modern, plugin-based log aggregator CLI and backend system for collecting, processing, and querying logs from multiple sources.
+A modern, plugin-based log aggregator CLI and backend system for collecting,
+processing, and querying logs from multiple sources.
 
 ## Overview
 
 `logctl` is a distributed log aggregation tool designed to:
+
 - Collect logs from multiple sources (stdin, files, CloudWatch, Kafka, etc.)
 - Process and filter logs through a flexible plugin architecture
 - Store logs in a backend for querying and analysis
 - Enable correlation of events across distributed systems
 
-This project serves as both a practical tool and a learning platform for exploring:
+This project serves as both a practical tool and a learning platform for
+exploring:
+
 - C# and .NET ecosystem
 - Plugin architectures using `McMaster.NETCore.Plugins`
 - Backend APIs with ASP.NET Core
-- Data-intensive application concepts from "Designing Data-Intensive Applications"
+- Data-intensive application concepts from "Designing Data-Intensive
+  Applications"
 
 ## Architecture
 
-```
+```bash
 logctl/
 ├── src/
 │   ├── LogCtl.CLI/              # Main CLI application
@@ -42,8 +47,8 @@ logctl/
 
 ## Technology Stack
 
-- **.NET 9** - Latest .NET version for cutting-edge features
-- **C# 13** - Latest language features
+- **.NET 10** - Latest .NET version for cutting-edge features
+- **C# 14** - Latest language features
 - **McMaster.NETCore.Plugins** - Plugin loading and isolation
 - **System.CommandLine** - Modern CLI parsing
 - **ASP.NET Core Minimal APIs** - Lightweight backend
@@ -54,16 +59,19 @@ logctl/
 
 ### Phase 1: Foundation (Week 1) - "Make it work"
 
-**Goal:** Build a working CLI with plugin support that reads from stdin and writes to a file.
+**Goal:** Build a working CLI with plugin support that reads from stdin and
+writes to a file.
 
 #### 1.1 Project Setup
+
 - [ ] Create solution and project structure
-- [ ] Configure .NET 9 / C# 13
+- [ ] Configure .NET 10 / C# 14
 - [ ] Add McMaster.NETCore.Plugins NuGet package
 - [ ] Add System.CommandLine for CLI parsing
 - [ ] Set up basic .gitignore and .editorconfig
 
 #### 1.2 Plugin Contract Design
+
 Define the core plugin interface in `LogCtl.Contracts`:
 
 ```csharp
@@ -90,9 +98,11 @@ public class LogSourceConfig
 ```
 
 #### 1.3 Stdin Plugin (MVP)
+
 Build the first plugin that reads from stdin:
 
 **Usage:**
+
 ```bash
 # Pipe logs into logctl
 tail -f app.log | logctl ingest --output ./logs/captured.log
@@ -105,6 +115,7 @@ docker logs container | logctl ingest --output ./logs/app.log --tee
 ```
 
 **Features:**
+
 - Line-by-line stdin reading
 - Basic timestamp detection/parsing
 - Log level extraction (INFO, WARN, ERROR, etc.)
@@ -113,6 +124,7 @@ docker logs container | logctl ingest --output ./logs/app.log --tee
 - Structured log parsing (JSON detection)
 
 #### 1.4 Plugin Loading
+
 Implement plugin discovery and loading:
 
 ```bash
@@ -126,6 +138,7 @@ Implement plugin discovery and loading:
 ```
 
 **CLI commands:**
+
 ```bash
 logctl plugin list                    # List available plugins
 logctl plugin info stdin              # Show plugin details
@@ -136,10 +149,12 @@ logctl plugin info stdin              # Show plugin details
 **Goal:** Build an ASP.NET Core backend to receive, store, and query logs.
 
 #### 2.1 Backend API
+
 Build a minimal API backend:
 
 **Endpoints:**
-```
+
+```bash
 POST   /api/v1/logs           - Ingest log entries
 GET    /api/v1/logs           - Query logs (paginated, filtered)
 GET    /api/v1/logs/{id}      - Get specific log entry
@@ -149,11 +164,13 @@ GET    /api/v1/health         - Health check
 ```
 
 **Storage:**
+
 - SQLite for initial implementation
 - Schema designed for future migration to Postgres
 - Time-based partitioning strategy
 
 **Query capabilities:**
+
 ```bash
 # Query examples
 GET /api/v1/logs?since=1h&level=error
@@ -162,9 +179,11 @@ GET /api/v1/logs/search?q=exception
 ```
 
 #### 2.2 CLI Backend Integration
+
 Extend CLI to push logs to backend:
 
 **Configuration file (`~/.logctl/config.yaml`):**
+
 ```yaml
 # Log sources configuration
 sources:
@@ -192,6 +211,7 @@ settings:
 ```
 
 **CLI commands:**
+
 ```bash
 logctl config init                           # Generate default config
 logctl config validate                       # Validate config file
@@ -199,6 +219,7 @@ logctl ingest --source stdin --output backend
 ```
 
 #### 2.3 Query Interface
+
 Add querying capabilities to CLI:
 
 ```bash
@@ -220,9 +241,11 @@ logctl export --since 24h --format json --output /tmp/logs.json
 **Goal:** Add production-ready data source plugins.
 
 #### 3.1 CloudWatch Plugin
+
 First cloud-native data source:
 
 **Features:**
+
 - AWS authentication (IAM roles, profiles, SSO)
 - Log group/stream discovery
 - Time-based filtering
@@ -230,6 +253,7 @@ First cloud-native data source:
 - Rate limit awareness
 
 **Usage:**
+
 ```bash
 # Configure AWS credentials
 logctl plugin config cloudwatch --profile production
@@ -247,6 +271,7 @@ logctl query --source cloudwatch \
 ```
 
 **Configuration:**
+
 ```yaml
 sources:
   - name: prod-lambda-logs
@@ -262,9 +287,11 @@ sources:
 ```
 
 #### 3.2 Local File Plugin
+
 File system log tailing:
 
 **Features:**
+
 - Watch mode (`tail -f` behavior)
 - Glob pattern support (`/var/log/*.log`)
 - Log rotation detection
@@ -272,6 +299,7 @@ File system log tailing:
 - Inotify/FSWatch integration
 
 **Usage:**
+
 ```bash
 # Tail single file
 logctl tail --source file --path /var/log/app.log --follow
@@ -287,15 +315,18 @@ logctl tail --source file \
 ```
 
 #### 3.3 Advanced Querying
+
 Enhanced query capabilities:
 
 **Features:**
+
 - Correlation by trace ID
 - Time-based aggregations
 - Log level statistics
 - Multi-source queries
 
 **Usage:**
+
 ```bash
 # Correlate across sources
 logctl correlate --trace-id abc123 \
@@ -318,21 +349,25 @@ logctl compare --baseline "2024-01-01 to 2024-01-07" \
 #### 4.1 Storage Layer Evolution
 
 **Partitioning:**
+
 - Time-based partitioning (daily/hourly)
 - Service-based partitioning
 - Hot/cold storage tiers
 
 **Indexing:**
+
 - B-tree indices on timestamp
 - Inverted indices for full-text search
 - Covering indices for common queries
 
 **Compaction:**
+
 - Archive old logs to S3
 - Compression (gzip, zstd)
 - Retention policies
 
 **Schema evolution:**
+
 ```sql
 -- Example partitioned table structure
 CREATE TABLE logs_2024_01_15 (
@@ -353,6 +388,7 @@ CREATE INDEX idx_logs_trace ON logs_2024_01_15(trace_id) WHERE trace_id IS NOT N
 #### 4.2 Replication & Consistency
 
 **Future enhancements:**
+
 - Multi-node backend deployment
 - Leader-based replication
 - Read replicas for query scaling
@@ -361,12 +397,14 @@ CREATE INDEX idx_logs_trace ON logs_2024_01_15(trace_id) WHERE trace_id IS NOT N
 #### 4.3 Stream Processing
 
 **Kafka Plugin:**
+
 - Consume from Kafka topics
 - Consumer group management
 - Offset tracking
 - Backpressure handling
 
 **Real-time processing:**
+
 - Alerting on pattern matches
 - Metrics extraction
 - Anomaly detection
@@ -374,27 +412,32 @@ CREATE INDEX idx_logs_trace ON logs_2024_01_15(trace_id) WHERE trace_id IS NOT N
 ### Phase 5: Advanced Features (Future)
 
 #### 5.1 Process-Isolated Plugins (gRPC)
+
 Migrate from in-process to gRPC-based plugins:
 
 **Benefits:**
+
 - Plugin crashes don't kill host
 - Language-agnostic plugins (Go, Python, etc.)
 - Better security isolation
 
 **Architecture:**
-```
+
+```bash
 logctl (host) <--gRPC--> plugin process 1 (Go)
               <--gRPC--> plugin process 2 (C#)
               <--gRPC--> plugin process 3 (Python)
 ```
 
 #### 5.2 Distributed Backend
+
 - Multi-region deployment
 - Distributed consensus (Raft)
 - Query federation
 - Global log aggregation
 
 #### 5.3 UI Dashboard
+
 - Web-based log viewer
 - Real-time streaming
 - Query builder
@@ -484,6 +527,7 @@ filters:
 Each plugin can have its own config file in `~/.logctl/configs/plugins/`:
 
 **Example: `~/.logctl/configs/plugins/cloudwatch.yaml`**
+
 ```yaml
 plugin: cloudwatch
 version: 1
@@ -598,7 +642,7 @@ LOGCTL_LOG_LEVEL       # CLI log level (debug|info|warn|error)
 
 ### Prerequisites
 
-- .NET 9 SDK
+- .NET 10 SDK
 - VS Code with C# DevKit extension
 - Docker (for backend testing)
 - AWS CLI (for CloudWatch plugin development)
@@ -628,7 +672,7 @@ dotnet run --project src/LogCtl.Backend
 
 ### Project Structure
 
-```
+```bash
 src/LogCtl.CLI/
   ├── Program.cs              # Entry point
   ├── Commands/               # CLI command implementations
@@ -667,17 +711,20 @@ src/LogCtl.Plugins/
 ### Creating a New Plugin
 
 1. Create new class library project:
+
 ```bash
 dotnet new classlib -n LogCtl.Plugins.MyPlugin -o src/LogCtl.Plugins/MyPlugin
 dotnet sln add src/LogCtl.Plugins/MyPlugin
 ```
 
-2. Add reference to contracts:
+1. Add reference to contracts:
+
 ```bash
 dotnet add src/LogCtl.Plugins/MyPlugin reference src/LogCtl.Contracts
 ```
 
-3. Update `.csproj` with plugin settings:
+1. Update `.csproj` with plugin settings:
+
 ```xml
 <PropertyGroup>
   <EnableDynamicLoading>true</EnableDynamicLoading>
@@ -691,7 +738,8 @@ dotnet add src/LogCtl.Plugins/MyPlugin reference src/LogCtl.Contracts
 </ItemGroup>
 ```
 
-4. Implement `ILogSource` interface:
+1. Implement `ILogSource` interface:
+
 ```csharp
 using LogCtl.Contracts;
 
@@ -711,7 +759,8 @@ public class MyLogSource : ILogSource
 }
 ```
 
-5. Build and test:
+1. Build and test:
+
 ```bash
 dotnet build src/LogCtl.Plugins/MyPlugin
 dotnet test tests/LogCtl.Plugins.Tests
@@ -720,18 +769,21 @@ dotnet test tests/LogCtl.Plugins.Tests
 ### Testing Strategy
 
 **Unit Tests:**
+
 - Plugin implementations
 - Core processing logic
 - Filter logic
 - Configuration parsing
 
 **Integration Tests:**
+
 - Plugin loading
 - End-to-end CLI commands
 - Backend API endpoints
 - Database operations
 
 **Example:**
+
 ```csharp
 [Fact]
 public async Task StdinPlugin_ReadsLines_CreatesLogEntries()
@@ -771,7 +823,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '10.0.x'
           
       - name: Restore dependencies
         run: dotnet restore
@@ -798,9 +850,10 @@ jobs:
 ### Docker Support
 
 **CLI Dockerfile:**
+
 ```dockerfile
 # Dockerfile.cli
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 COPY ["src/LogCtl.CLI/LogCtl.CLI.csproj", "LogCtl.CLI/"]
@@ -811,16 +864,17 @@ RUN dotnet restore "LogCtl.CLI/LogCtl.CLI.csproj"
 COPY src/ .
 RUN dotnet publish "LogCtl.CLI/LogCtl.CLI.csproj" -c Release -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/runtime:9.0
+FROM mcr.microsoft.com/dotnet/runtime:10.0
 WORKDIR /app
 COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "LogCtl.CLI.dll"]
 ```
 
 **Backend Dockerfile:**
+
 ```dockerfile
 # Dockerfile.backend
-FROM mcr.microsoft.com/dotnet/aspnet:9.0
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app/publish .
 EXPOSE 5000
@@ -828,6 +882,7 @@ ENTRYPOINT ["dotnet", "LogCtl.Backend.dll"]
 ```
 
 **Docker Compose:**
+
 ```yaml
 # docker-compose.yml
 version: '3.8'
@@ -852,19 +907,23 @@ volumes:
 ## Learning Resources
 
 ### C# & .NET
+
 - [Microsoft Learn - C# Documentation](https://learn.microsoft.com/en-us/dotnet/csharp/)
-- [.NET 9 What's New](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-9/overview)
+- [.NET 10 What's New](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/overview)
 - [Async/Await Best Practices](https://learn.microsoft.com/en-us/archive/msdn-magazine/2013/march/async-await-best-practices-in-asynchronous-programming)
 
 ### ASP.NET Core
+
 - [Minimal APIs Overview](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/overview)
 - [Building APIs](https://learn.microsoft.com/en-us/aspnet/core/tutorials/min-web-api)
 
 ### Plugin Architecture
+
 - [McMaster.NETCore.Plugins Docs](https://github.com/natemcmaster/DotNetCorePlugins)
 - [Creating Plugin Architecture](https://learn.microsoft.com/en-us/dotnet/core/tutorials/creating-app-with-plugin-support)
 
 ### Data-Intensive Applications
+
 - "Designing Data-Intensive Applications" by Martin Kleppmann
 - [SQLite Performance Tuning](https://www.sqlite.org/optoverview.html)
 
